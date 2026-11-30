@@ -4,6 +4,7 @@ import App from "./App";
 import "katex/dist/katex.min.css";
 import "./index.css";
 import { getHighlighter } from "./lib/shiki";
+import { checkOnce, installUpdate } from "./components/layout/UpdateBanner";
 
 // Warm up Shiki in background so first code block renders instantly
 getHighlighter();
@@ -12,8 +13,27 @@ getHighlighter();
 // reachable, so a blank window otherwise hides the cause.
 function showFatal(msg: string) {
   const el = document.getElementById("root");
-  if (el)
-    el.innerHTML = `<pre style="white-space:pre-wrap;padding:24px;font:13px monospace;color:var(--color-red)">${msg}</pre>`;
+  if (!el) return;
+  el.innerHTML = `<pre style="white-space:pre-wrap;padding:24px;font:13px monospace;color:var(--color-red)">${msg}</pre>`;
+  // React is gone at this point, so the update banner is too. A newer release
+  // may be the fix, so offer it here as plain DOM.
+  void checkOnce().then((update) => {
+    if (!update || !el.isConnected || el.querySelector(".update-banner")) return;
+    const bar = document.createElement("div");
+    bar.className = "update-banner";
+    bar.setAttribute("role", "status");
+    const text = document.createElement("span");
+    text.textContent = `Version ${update.version} is available.`;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Install and restart";
+    button.onclick = () => {
+      button.disabled = true;
+      void installUpdate(update, (s) => { text.textContent = s; });
+    };
+    bar.append(text, button);
+    el.prepend(bar);
+  });
 }
 // ponytail: dedupe across Vite HMR — main.tsx is the entry, a hot reload re-runs it
 // and would stack a second (stale-closure) listener on top of the old one.

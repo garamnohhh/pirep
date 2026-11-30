@@ -2,6 +2,7 @@ import { useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useStore } from "../store";
 import { Wordmark } from "../components/ui/Logo";
+import { UpdateBanner } from "../components/layout/UpdateBanner";
 
 export function Onboarding() {
   const openVault = useStore((s) => s.openVault);
@@ -22,8 +23,12 @@ export function Onboarding() {
   }
 
   return (
+    <div className="flex h-full flex-col" style={{ background: "var(--color-paper)" }}>
+    {/* here too: a Base that fails to open lands on this screen, and the fix
+        may be the update itself */}
+    <UpdateBanner />
     <div
-      className="grid h-full place-items-center"
+      className="grid min-h-0 flex-1 place-items-center"
       style={{ background: "var(--color-paper)" }}
     >
       <div
@@ -223,6 +228,7 @@ export function Onboarding() {
           <p style={{ marginTop: 12, fontSize: 13, color: "var(--color-red)" }}>{error}</p>
         )}
       </div>
+    </div>
     </div>
   );
 }
