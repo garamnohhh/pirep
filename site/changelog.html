@@ -143,9 +143,23 @@ html[data-lang="ko"] .l-en, html:not([data-lang="ko"]) .l-ko { display: none; }
 
         <div >
           <div  style="display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px; flex-wrap: wrap;">
+            <span  class="gn-mono" style="font-size: 22px; letter-spacing: -0.01em; color: var(--text);"><span class="sc-interp">0.2.13</span></span>
+            <span  class="gn-mono" style="font-size: 11px; color: var(--text-3);"><span class="sc-interp">2026.12.08</span></span>
+            <span  style="display: inline-block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--accent-text); border: 1px solid var(--accent-text); padding: 1px 5px;"><span class="sc-interp">LATEST</span></span>
+          </div>
+          <p  style="font-size: 15px; line-height: 1.8; color: var(--text-2); margin: 0px 0px 24px; text-wrap: pretty;"><span class="sc-interp"><span class="l-en">The window no longer stalls while pirep re-reads a large Base.</span><span class="l-ko">큰 Base 를 다시 읽는 동안에도 창이 멈추지 않아요.</span></span></p>
+          <div  style="border-top: 1px solid var(--line); padding: 18px 0px 4px;">
+            <span  class="gn-mono" style="font-size: 11px; letter-spacing: 0.14em; color: var(--text-3);"><span class="sc-interp">FIXED</span></span>
+            <div  style="display: flex; flex-direction: column; margin-top: 12px;">
+              <div  style="display: flex; gap: 14px; align-items: flex-start; padding: 9px 0px;"><span class="gn-mono" style="font-size: 10px; color: var(--accent-text); flex: 0 0 auto; width: 9px; padding-top: 5px;"><span class="sc-interp">+</span></span><span style="flex: 1 1 0%; min-width: 0px; font-size: 14px; line-height: 1.7; color: var(--text-2); text-wrap: pretty;"><span class="sc-interp"><span class="l-en">In a Base with tens of thousands of files, every file change and every return to the window made pirep walk the whole folder on the main thread, and the window stalled for over a second. The walks now run in the background, and frontmatter keys are read again only when Markdown changes.</span><span class="l-ko">파일이 수만 개인 Base 에서는 파일이 바뀌거나 창으로 돌아올 때마다 pirep 이 폴더 전체를 메인 스레드에서 훑어 창이 1초 넘게 멈췄어요. 이제 이 작업은 뒤에서 돌고, frontmatter 키는 Markdown 이 바뀔 때만 다시 읽어요.</span></span></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div >
+          <div  style="display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px; flex-wrap: wrap;">
             <span  class="gn-mono" style="font-size: 22px; letter-spacing: -0.01em; color: var(--text);"><span class="sc-interp">0.2.12</span></span>
             <span  class="gn-mono" style="font-size: 11px; color: var(--text-3);"><span class="sc-interp">2026.11.30</span></span>
-            <span  style="display: inline-block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--accent-text); border: 1px solid var(--accent-text); padding: 1px 5px;"><span class="sc-interp">LATEST</span></span>
           </div>
           <p  style="font-size: 15px; line-height: 1.8; color: var(--text-2); margin: 0px 0px 24px; text-wrap: pretty;"><span class="sc-interp"><span class="l-en">Updates can be installed even when a Base fails to open.</span><span class="l-ko">Base 가 열리지 않을 때도 업데이트를 설치할 수 있어요.</span></span></p>
           <div  style="border-top: 1px solid var(--line); padding: 18px 0px 4px;">
