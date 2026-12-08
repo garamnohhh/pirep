@@ -336,7 +336,9 @@ pub fn scan_vault(
     Ok(db)
 }
 
-#[tauri::command]
+// a walk of the whole Base (~150ms for 57k entries, keys ~900ms): off the
+// main thread, which otherwise freezes the window for that long
+#[tauri::command(async)]
 pub fn list_frontmatter_keys(state: State<VaultState>) -> Result<Vec<vault::frontmatter_keys::FrontmatterKeyCount>, String> {
     vault::frontmatter_keys::collect(&get_root(&state)?)
 }
@@ -433,7 +435,9 @@ pub fn decide_version(doc_id: String, version: u32, state: State<VaultState>) ->
     vault::decide_version(&get_root(&state)?, &doc_id, version)
 }
 
-#[tauri::command]
+// a walk of the whole Base (~150ms for 57k entries, keys ~900ms): off the
+// main thread, which otherwise freezes the window for that long
+#[tauri::command(async)]
 pub fn list_files(state: State<VaultState>) -> Result<Vec<String>, String> {
     let root = get_root(&state)?;
     let pirep = root.join(".pirep");
@@ -487,7 +491,9 @@ pub fn write_raw_file(rel_path: String, content: String, expected_content: Strin
     write_raw_file_at(&get_root(&state)?, &rel_path, &content, &expected_content)
 }
 
-#[tauri::command]
+// a walk of the whole Base (~150ms for 57k entries, keys ~900ms): off the
+// main thread, which otherwise freezes the window for that long
+#[tauri::command(async)]
 pub fn list_dirs(state: State<VaultState>) -> Result<Vec<String>, String> {
     let root = get_root(&state)?;
     let pirep = root.join(".pirep");

@@ -194,7 +194,7 @@ interface AppState {
   openFile: (relPath: string) => void;
   toggleFileEditMode: () => void;
   togglePin: () => Promise<void>;
-  loadNonMdFiles: () => Promise<void>;
+  loadNonMdFiles: (withKeys?: boolean) => Promise<void>;
   goInbox: () => void;
   openDiff: (docId: string, from: number, to: number) => void;
   markRead: (docId: string) => Promise<void>;
@@ -307,7 +307,7 @@ function _build() { return create<AppState>()(
         try {
           const db = await api.createDoc(rel, "");
           set({ db });
-          await get().loadNonMdFiles();
+          await get().loadNonMdFiles(true);
           const id = rel.toLowerCase();
           const docId = db.docs[id] ? id : Object.keys(db.docs).find((k) => k.endsWith(fname.toLowerCase())) ?? id;
           get().openDoc(docId);
@@ -323,7 +323,7 @@ function _build() { return create<AppState>()(
         try {
           const db = await api.createFolder(rel);
           set({ db });
-          await get().loadNonMdFiles();
+          await get().loadNonMdFiles(true);
           set((s) => ({
             expandedFolders: s.expandedFolders.includes(rel) ? s.expandedFolders : [...s.expandedFolders, rel],
           }));
@@ -397,9 +397,15 @@ function _build() { return create<AppState>()(
         };
       }),
 
-      loadNonMdFiles: async () => {
+      loadNonMdFiles: async (withKeys = false) => {
         try {
-          const [files, dirs, frontmatterKeys, pinnedFiles] = await Promise.all([api.listFiles(), api.listDirs(), api.listFrontmatterKeys(), api.listPinnedFiles()]);
+          // Frontmatter keys come from Markdown only, and reading them all takes
+          // ~900ms in a large Base: refresh them on a Markdown rescan, not on
+          // every other file change or window focus.
+          const [files, dirs, keys, pinnedFiles] = await Promise.all([
+            api.listFiles(), api.listDirs(), withKeys ? api.listFrontmatterKeys() : null, api.listPinnedFiles(),
+          ]);
+          const frontmatterKeys = keys ?? get().frontmatterKeys;
           set((s) => {
             const { closeOpen, ...references } = pruneTreeReferences(
               s,
@@ -433,7 +439,7 @@ function _build() { return create<AppState>()(
             openFilePath: null,
             externalFilePath: null,
           }));
-          await get().loadNonMdFiles();
+          await get().loadNonMdFiles(true);
         } catch (e) {
           set({ scanning: false });
           throw e;
@@ -458,7 +464,7 @@ function _build() { return create<AppState>()(
         try {
           const db = await api.scanVault(root);
           set({ db });
-          await get().loadNonMdFiles();
+          await get().loadNonMdFiles(true);
         } finally {
           set({ scanning: false });
         }
